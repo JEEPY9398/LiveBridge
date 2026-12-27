@@ -19,7 +19,8 @@ def test_secret_store_fallback_permissions(tmp_path: Path, monkeypatch) -> None:
     store.set_api_key("AIza-secret-123")
 
     assert store.get_api_key() == "AIza-secret-123"
-    assert stat.S_IMODE(os.stat(fb).st_mode) == 0o600
+    if os.name != "nt":
+        assert stat.S_IMODE(os.stat(fb).st_mode) == 0o600
     assert "0600" in store.backend_description()
 
     store.set_api_key("")
