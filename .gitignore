@@ -1,0 +1,38 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+.venv/
+venv/
+env/
+
+# Packaging & build outputs
+build/
+dist/
+*.spec.bak
+*.deb
+*.dmg
+*.AppImage
+
+# Testing & tooling
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Local secrets & user data (never commit)
+.env
+.env.*
+credentials.json
+*.key
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "livebridge"
+version = "1.0.0"
+description = "Cross-platform real-time bilingual speech-to-speech interpreter powered by Gemini 4 Live Translate"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=3.2.0",
+    "PySide6>=6.7.0",
+    "numpy>=1.26.0",
+    "scipy>=1.13.0",
+    "platformdirs>=4.2.0",
+    "keyring>=25.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pyinstaller>=6.10.0",
+]
+
+[project.scripts]
+livebridge = "livebridge.main:main"
+
+[project.urls]
+Homepage = "https://github.com/JEEPY9398/LiveBridge"
+Repository = "https://github.com/JEEPY9398/LiveBridge"
+Issues = "https://github.com/JEEPY9398/LiveBridge/issues"
+
+[tool.setuptools.packages.find]
+include = ["livebridge*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

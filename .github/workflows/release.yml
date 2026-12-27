@@ -1,0 +1,114 @@
+name: Release Installers
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system build libs
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libfontconfig1 libxkbcommon0 libxcb-cursor0 libpulse0 fuse
+      - name: Install Python deps & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+          LIVEBRIDGE_DISABLE_KEYRING: "1"
+        run: pytest -q
+      - name: Build PyInstaller bundle & .deb
+        run: |
+          pyinstaller packaging/livebridge.spec --noconfirm
+          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${VERSION:-1.0.0}"
+          chmod +x packaging/build_linux_deb.sh
+          ./packaging/build_linux_deb.sh "$VERSION" amd64
+          tar -C dist -czf "dist/LiveBridge-${VERSION}-linux-x86_64.tar.gz" LiveBridge
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-artifacts
+          path: |
+            dist/*.deb
+            dist/*.tar.gz
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python deps & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+          LIVEBRIDGE_DISABLE_KEYRING: "1"
+        run: pytest -q
+      - name: Build PyInstaller bundle
+        shell: pwsh
+        run: |
+          pyinstaller packaging/livebridge.spec --noconfirm
+          $ver = if ($env:GITHUB_REF_NAME) { $env:GITHUB_REF_NAME.TrimStart('v') } else { "1.0.0" }
+          Compress-Archive -Path dist/LiveBridge/* -DestinationPath "dist/LiveBridge-$ver-windows-x64.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-artifacts
+          path: dist/*.zip
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python deps & PyInstaller
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+      - name: Run tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+          LIVEBRIDGE_DISABLE_KEYRING: "1"
+        run: pytest -q
+      - name: Build .app & .dmg
+        run: |
+          pyinstaller packaging/livebridge.spec --noconfirm
+          VERSION="${GITHUB_REF_NAME#v}"
+          VERSION="${VERSION:-1.0.0}"
+          hdiutil create -volname "LiveBridge" -srcfolder dist/LiveBridge.app -ov -format UDZO "dist/LiveBridge-${VERSION}-macos.dmg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-artifacts
+          path: dist/*.dmg
+
+  publish-release:
+    needs: [build-linux, build-windows, build-macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-files
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release-files/*
+          generate_release_notes: true

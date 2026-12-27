@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1D4ED8"/>
+      <stop offset="55%" stop-color="#0E7490"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <!-- Bridge arch connecting two voice nodes -->
+  <path d="M24 84 C24 44, 104 44, 104 84" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+  <path d="M36 84 C36 58, 92 58, 92 84" fill="none" stroke="#A7F3D0" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+  <!-- Left & right voice wave pillars -->
+  <circle cx="24" cy="84" r="9" fill="#FFFFFF"/>
+  <circle cx="104" cy="84" r="9" fill="#FFFFFF"/>
+  <!-- Bidirectional arrows above arch -->
+  <path d="M48 34 L80 34 M72 27 L80 34 L72 41" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M80 98 L48 98 M56 91 L48 98 L56 105" fill="none" stroke="#BAE6FD" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
